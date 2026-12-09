@@ -34,34 +34,31 @@ samples <- data.frame(
 )
 samples$file <- file.path("data", paste0(samples$sample, ".h5"))
 
-# Build GEO download URLs
-geo <- function(acc, file) {
-  sprintf("https://www.ncbi.nlm.nih.gov/geo/download/?acc=%s&format=file&file=%s",
-          acc, URLencode(file, reserved = TRUE))
-}
-
+# Download inputs from GEO (direct FTP links; filenames carry a numeric prefix)
+ftp <- "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM8559nnn"
 downloads <- c(
-  "HepG2_CTRL_Rep1.h5" = geo("GSM8559215", "GSM8559215_abundance.h5"),
-  "HepG2_CTRL_Rep2.h5" = geo("GSM8559235", "GSM8559235_abundance.h5"),
-  "HepG2_NUT_Rep1.h5"  = geo("GSM8559216", "GSM8559216_abundance.h5"),
-  "HepG2_NUT_Rep2.h5"  = geo("GSM8559236", "GSM8559236_abundance.h5"),
-  "HepG2_p53_peaks.bed.gz" =
-    geo("GSM8559141", "GSM8559141_HepG2_peaks.bed.gz")
+  "HepG2_CTRL_Rep1.h5" = paste0(ftp, "/GSM8559215/suppl/GSM8559215_01_abundance.h5"),
+  "HepG2_CTRL_Rep2.h5" = paste0(ftp, "/GSM8559235/suppl/GSM8559235_21_abundance.h5"),
+  "HepG2_NUT_Rep1.h5"  = paste0(ftp, "/GSM8559216/suppl/GSM8559216_02_abundance.h5"),
+  "HepG2_NUT_Rep2.h5"  = paste0(ftp, "/GSM8559236/suppl/GSM8559236_22_abundance.h5")
 )
-
 for (f in names(downloads)) {
   dest <- file.path("data", f)
-  if (!file.exists(dest))
+  if (!file.exists(dest) || file.size(dest) < 1e5)
     download.file(downloads[f], dest, mode = "wb", quiet = TRUE)
 }
 
+peaks_file <- "data/HepG2_p53_peaks.bed.gz"
+if (!file.exists(peaks_file) || file.size(peaks_file) < 1e3)
+  download.file(paste0(ftp, "/GSM8559141/suppl/GSM8559141_HepG2_peaks.bed.gz"),
+                peaks_file, mode = "wb", quiet = TRUE)
+
 gtf_file <- "refs/gencode.v46.annotation.gtf.gz"
-if (!file.exists(gtf_file)) {
+if (!file.exists(gtf_file) || file.size(gtf_file) < 1e6)
   download.file(
     "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_46/gencode.v46.annotation.gtf.gz",
     gtf_file, mode = "wb", quiet = TRUE
   )
-}
 
 # Read GENCODE transcript and gene information
 gtf <- import(gtf_file)
