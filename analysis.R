@@ -1,7 +1,7 @@
 options(timeout = 3600)
 
 # Install and load packages
-bioc <- c("tximport", "DESeq2", "rtracklayer", "GenomicRanges")
+bioc <- c("tximport", "DESeq2", "rtracklayer", "GenomicRanges", "rhdf5")
 if (!requireNamespace("BiocManager", quietly = TRUE))
   install.packages("BiocManager")
 for (p in bioc)
